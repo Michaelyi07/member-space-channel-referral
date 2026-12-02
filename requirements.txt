@@ -1,0 +1,5 @@
+sqlalchemy>=2.0,<3
+alembic>=1.13,<2
+psycopg2-binary>=2.9
+pydantic>=2.5,<3
+pytest>=8.0
