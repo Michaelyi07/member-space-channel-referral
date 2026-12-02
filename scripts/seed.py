@@ -63,9 +63,13 @@ REFERRERS = [
 
 
 def seed(session: Session) -> None:
-    existing = session.scalar(select(func.count()).select_from(ChannelPartner))
-    if existing and existing > 0:
-        print(f"seed skipped: channel_partners already has {existing} row(s)")
+    existing_ch = session.scalar(select(func.count()).select_from(ChannelPartner))
+    existing_rf = session.scalar(select(func.count()).select_from(Referrer))
+    if (existing_ch and existing_ch > 0) or (existing_rf and existing_rf > 0):
+        print(
+            f"seed skipped: channel_partners has {existing_ch} row(s), "
+            f"referrers has {existing_rf} row(s)"
+        )
         return
 
     created_by = STAFF_IDS[0]
@@ -104,7 +108,9 @@ def main() -> int:
         n_ch = session.scalar(select(func.count()).select_from(ChannelPartner))
         n_rf = session.scalar(select(func.count()).select_from(Referrer))
     print(f"seed done: channel_partners={n_ch}, referrers={n_rf}")
-    assert n_ch == 3 and n_rf == 5
+    if n_ch != 3 or n_rf != 5:
+        print("unexpected row counts after seed")
+        return 1
     return 0
 
 

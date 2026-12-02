@@ -2,5 +2,6 @@ node_modules/
 __pycache__/
 *.pyc
 .pytest_cache/
-evidence/precheck_result_*.json
+evidence/
+verify_gates.py
 *.log

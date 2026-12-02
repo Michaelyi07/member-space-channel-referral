@@ -117,3 +117,20 @@ def test_invalid_values_rejected():
     )
     with pytest.raises(ValidationError):
         schemas.PayeeAccountCreate(**payee)
+
+
+def test_member_referrer_create_requires_member_id():
+    payload = dict(
+        org_id="00000000-0000-0000-0000-000000000001",
+        site_id="00000000-0000-0000-0000-000000000002",
+        referrer_type="member",
+        display_name="示例转介绍人",
+        phone_enc=b"13900001001",
+        phone_hash="a" * 64,
+    )
+    with pytest.raises(ValidationError):
+        schemas.ReferrerCreate(**payload)
+    payload["member_id"] = "00000000-0000-0000-0000-000000000003"
+    schemas.ReferrerCreate(**payload)  # no error
+    external = dict(payload, referrer_type="external", member_id=None)
+    schemas.ReferrerCreate(**external)  # external without member_id is fine

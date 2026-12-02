@@ -50,6 +50,11 @@ the INFO line carries the same description on downgrade; the direction is the
 
 ## 2. pytest (full suite, disposable PostgreSQL 16 database per session)
 
+Each test file that commits real rows (`test_seed.py`) runs against its own
+function-scoped disposable database, so any subset of the suite runs green in
+isolation (verified: `pytest tests/test_constraints.py tests/test_seed.py
+tests/test_schemas.py -q` → `18 passed`).
+
 ```bash
 python -m pytest tests -v
 ```
@@ -58,30 +63,31 @@ Raw output (verbatim, tail):
 
 ```
 configfile: pytest.ini
-collecting ... collected 20 items
+collecting ... collected 21 items
 
-tests/test_constraints.py::test_uscc_unique_within_same_org PASSED       [  5%]
-tests/test_constraints.py::test_uscc_unique_scoped_to_org PASSED         [ 10%]
-tests/test_constraints.py::test_uscc_freed_after_soft_delete PASSED      [ 15%]
-tests/test_constraints.py::test_member_referrer_requires_member_id_raw_sql PASSED [ 20%]
-tests/test_constraints.py::test_external_referrer_without_member_id_ok PASSED [ 25%]
-tests/test_constraints.py::test_payee_default_unique_per_payee PASSED    [ 30%]
-tests/test_constraints.py::test_payee_default_only_one_nondefault_extra_ok PASSED [ 35%]
-tests/test_migrations.py::test_upgrade_downgrade_roundtrip PASSED        [ 40%]
-tests/test_migrations.py::test_downgrade_drops_tables_in_reverse_dependency_order PASSED [ 45%]
-tests/test_migrations.py::test_alembic_check_zero_drift_after_seeding PASSED [ 50%]
-tests/test_schemas.py::test_read_schemas_mirror_every_model_column PASSED [ 55%]
-tests/test_schemas.py::test_create_schemas_cover_all_client_writable_fields PASSED [ 60%]
-tests/test_schemas.py::test_enum_literals_match_enum_values_exactly PASSED [ 65%]
-tests/test_schemas.py::test_sample_payloads_validate PASSED              [ 70%]
-tests/test_schemas.py::test_invalid_values_rejected PASSED               [ 75%]
+tests/test_constraints.py::test_uscc_unique_within_same_org PASSED       [  4%]
+tests/test_constraints.py::test_uscc_unique_scoped_to_org PASSED         [  9%]
+tests/test_constraints.py::test_uscc_freed_after_soft_delete PASSED      [ 14%]
+tests/test_constraints.py::test_member_referrer_requires_member_id_raw_sql PASSED [ 19%]
+tests/test_constraints.py::test_external_referrer_without_member_id_ok PASSED [ 23%]
+tests/test_constraints.py::test_payee_default_unique_per_payee PASSED    [ 28%]
+tests/test_constraints.py::test_payee_default_only_one_nondefault_extra_ok PASSED [ 33%]
+tests/test_migrations.py::test_upgrade_downgrade_roundtrip PASSED        [ 38%]
+tests/test_migrations.py::test_downgrade_removes_all_tables_and_indexes PASSED [ 42%]
+tests/test_migrations.py::test_alembic_check_zero_drift_after_seeding PASSED [ 47%]
+tests/test_schemas.py::test_read_schemas_mirror_every_model_column PASSED [ 52%]
+tests/test_schemas.py::test_create_schemas_cover_all_client_writable_fields PASSED [ 57%]
+tests/test_schemas.py::test_enum_literals_match_enum_values_exactly PASSED [ 61%]
+tests/test_schemas.py::test_sample_payloads_validate PASSED              [ 66%]
+tests/test_schemas.py::test_invalid_values_rejected PASSED               [ 71%]
+tests/test_schemas.py::test_member_referrer_create_requires_member_id PASSED [ 76%]
 tests/test_seed.py::test_seed_inserts_3_channel_partners_5_referrers PASSED [ 80%]
 tests/test_seed.py::test_seed_referrer_type_split PASSED                 [ 85%]
 tests/test_seed.py::test_seed_referrer_data_complete PASSED              [ 90%]
 tests/test_seed.py::test_seed_channel_partner_statuses_are_canonical PASSED [ 95%]
 tests/test_seed.py::test_seed_idempotent PASSED                          [100%]
 
-======================= 20 passed, 2 warnings in 13.49s =======================
+======================= 21 passed, 2 warnings in 16.45s =======================
 ```
 
 The two warnings are SQLAlchemy teardown notices from tests that intentionally

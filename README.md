@@ -54,14 +54,14 @@ Encrypted columns are stored as PostgreSQL `bytea`:
 identity stubs. The real implementation belongs to the security ticket of this
 module; only the bodies of those two functions change, no call site moves.
 `referrers.phone_hash` is a plain SHA-256 digest of the raw phone for lookup
-(final, not stubbed). This ticket also relies on `phone_hash` for lookup
-uniqueness without decryption.
+without decryption (a regular index backs the lookup; enforcing uniqueness on
+it is left to the module's anti-fraud ticket).
 
 ## Integration points (stubbed dependencies)
 
 | Dependency | Order ref | Stub shape | Swap point |
 |---|---|---|---|
-| S2-IAM (identity, roles, data scoping) | 【依赖】S2-IAM | `org_id` / `site_id` / `created_by` / `owner_staff_id` / `member_id` are plain UUID columns, no foreign keys | that ticket adds its FKs and scoping enforcement |
+| S2-IAM (identity, roles, data scoping) | S2-IAM (order dependency) | `org_id` / `site_id` / `created_by` / `owner_staff_id` / `member_id` are plain UUID columns, no foreign keys | that ticket adds its FKs and scoping enforcement |
 | Security ticket (encryption) | module security ticket | `crypto_stub.encrypt/decrypt` identity stubs | replace the two function bodies |
 | Members table | referrers.member_id | plain UUID, no FK | member-module ticket adds FK |
 
@@ -76,20 +76,24 @@ uniqueness without decryption.
 ## Running
 
 ```bash
-python -m venv .venv && .venv/Scripts/python -m pip install -r requirements.txt
+python -m venv .venv
+source .venv/bin/activate            # Windows Git Bash: source .venv/Scripts/activate
+pip install -r requirements.txt
 export DATABASE_URL="postgresql+psycopg2://<user>:<password>@<db_host>:5432/<db_name>"
-python -m alembic upgrade head
+alembic upgrade head
 python scripts/seed.py
-python -m pytest tests -v
+pytest tests -v
 ```
 
 `alembic.ini` and `migrations/env.py` read `DATABASE_URL` from the
 environment; no credentials are stored in this repository.
 
 The test suite creates a disposable PostgreSQL database per session
-(`clawhunt_2859_test_<hex>`), runs `alembic upgrade head` into it, and drops
-it afterwards — set `TEST_ADMIN_DATABASE_URL` to the admin URL of your
-PostgreSQL 16 instance to point the fixture at it.
+(`ch_ref_test_<hex>`), runs `alembic upgrade head` into it, and drops it
+afterwards. Point the fixture at your PostgreSQL 16 instance with
+`TEST_ADMIN_DATABASE_URL` (full admin URL; its credentials/hosts are reused
+for the scratch database), or with `TEST_PG_HOST` / `TEST_PG_PORT` for the
+common `postgres@host:port` trust-auth layout.
 
 ## Acceptance criteria map
 

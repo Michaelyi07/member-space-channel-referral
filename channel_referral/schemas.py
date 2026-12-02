@@ -8,7 +8,7 @@ import uuid
 from datetime import date, datetime
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from .models.enums import (
     ACCOUNT_TYPE_VALUES,
@@ -90,6 +90,14 @@ class ReferrerCreate(BaseModel):
     accepted_rule_version: Optional[str] = Field(default=None, max_length=20)
     accepted_at: Optional[datetime] = None
     created_by: Optional[uuid.UUID] = None
+
+    @model_validator(mode="after")
+    def member_type_requires_member_id(self):
+        # mirrors the DB CHECK at the API boundary (the DB CHECK stays the
+        # authoritative rule — raw SQL cannot dodge it)
+        if self.referrer_type == "member" and self.member_id is None:
+            raise ValueError("member_id is required when referrer_type='member'")
+        return self
 
 
 class ReferrerRead(BaseModel):

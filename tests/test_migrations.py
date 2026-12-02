@@ -23,8 +23,8 @@ def test_upgrade_downgrade_roundtrip(engine, database_url):
     assert set(TABLES) <= _table_names(engine), "second upgrade failed to recreate tables"
 
 
-def test_downgrade_drops_tables_in_reverse_dependency_order(engine, database_url):
-    """Downgrade removes payee_accounts first, referrers second, channel_partners last."""
+def test_downgrade_removes_all_tables_and_indexes(engine, database_url):
+    """Downgrade removes the three tables and their indexes; upgrade recreates them."""
     cfg = _alembic_config(database_url)
     command.downgrade(cfg, "base")
     remaining = _table_names(engine)
