@@ -1,6 +1,6 @@
 """ORM models for the Channel & Referral Settlement identity layer.
 
-Column-by-column contract with ticket 【S6-REF-001】:
+Column-by-column contract with ticket S6-REF-001:
 - channel_partners: name, partner_type, uscc, contact_name, contact_phone_enc,
   status, agreement_file_key, agreement_valid_from, agreement_valid_until,
   settle_after_termination, owner_staff_id

@@ -18,9 +18,11 @@ from alembic.config import Config
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
+_PG_HOST = os.environ.get("TEST_PG_HOST", "localhost")
+_PG_PORT = os.environ.get("TEST_PG_PORT", "5433")
 ADMIN_URL = os.environ.get(
     "TEST_ADMIN_DATABASE_URL",
-    "postgresql+psycopg2://postgres@127.0.0.1:5433/postgres",
+    f"postgresql+psycopg2://postgres@{_PG_HOST}:{_PG_PORT}/postgres",
 )
 
 
@@ -38,7 +40,7 @@ def database_url():
     admin_engine = sa.create_engine(ADMIN_URL, isolation_level="AUTOCOMMIT")
     with admin_engine.connect() as conn:
         conn.execute(sa.text(f'CREATE DATABASE "{scratch_db}"'))
-    db_url = f"postgresql+psycopg2://postgres@127.0.0.1:5433/{scratch_db}"
+    db_url = f"postgresql+psycopg2://postgres@{_PG_HOST}:{_PG_PORT}/{scratch_db}"
     try:
         command.upgrade(_alembic_config(db_url), "head")
         yield db_url

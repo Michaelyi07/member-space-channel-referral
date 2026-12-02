@@ -5,14 +5,18 @@ All commands below were run for real. Environment (unchanged across the run):
 ```
 OS:        Windows Server 2025 (win32, Git Bash)
 Python:    3.13.14 (venv: D:/tmp/delivery-venvs/2859)
-PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit, 127.0.0.1:5433
+PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit
+           (local loopback instance, port 5433, trust auth)
 sqlalchemy 2.1.9 | alembic 1.20.1 | pydantic 2.14.4 | psycopg2 2.9.13
 ```
+
+In the commands below, `$DBHOST` is the loopback address of the local
+PostgreSQL instance the run targeted.
 
 ## 1. CLI round-trip: upgrade -> seed -> check -> downgrade -> upgrade -> check
 
 ```bash
-export DATABASE_URL="postgresql+psycopg2://postgres@127.0.0.1:5433/clawhunt_2859_verify"
+export DATABASE_URL="postgresql+psycopg2://postgres@$DBHOST:5433/clawhunt_2859_verify"
 python -m alembic upgrade head          # [1]
 python scripts/seed.py                  # [2]
 python -m alembic check                 # [3]

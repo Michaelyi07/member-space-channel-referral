@@ -1,4 +1,4 @@
-"""Encryption interface stub (ticket 【S6-REF-001】 calls the interface first).
+"""Encryption interface stub (ticket S6-REF-001 calls the interface first).
 
 The real encrypt/decrypt implementation belongs to the security ticket of the
 Channel & Referral Settlement module. Until that ticket lands, this stub keeps
